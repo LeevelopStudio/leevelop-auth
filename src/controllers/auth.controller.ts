@@ -17,7 +17,14 @@ const loginSchema = z.object({
 export async function register(req: Request, res: Response) {
     try {
         const input = registerSchema.parse(req.body);
-        const result = await registerUser(input);
+
+        const normalizedInput = {
+            name: input.name?.trim(),
+            email: input.email.trim().toLowerCase(),
+            password: input.password.trim(),
+        };
+
+        const result = await registerUser(normalizedInput);
         return res.status(201).json(result);
     } catch (error) {
         if (error instanceof z.ZodError) {
@@ -33,15 +40,25 @@ export async function register(req: Request, res: Response) {
 export async function login(req: Request, res: Response) {
     try {
         const input = loginSchema.parse(req.body);
-        const result = await loginUser(input);
+
+        const normalizedInput = {
+            email: input.email.trim().toLowerCase(),
+            password: input.password.trim(),
+        };
+
+        const result = await loginUser(normalizedInput);
+
         return res.status(200).json(result);
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ message: "Invalid input", issues: error.issues });
+            return res.status(400).json({ 
+                message: "Invalid input",
+                issues: error.issues 
+            });
         }
 
         return res.status(400).json({
-            message: error instanceof Error ? error.message : "Login failed",
+            message: "Invalid credentials",
         });
     }
 }

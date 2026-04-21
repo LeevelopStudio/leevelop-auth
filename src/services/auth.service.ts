@@ -12,7 +12,7 @@ export async function registerUser(input: {
     });
 
     if (existingUser) {
-        throw new Error("Email already in use");
+        throw new Error("Invalid credentials");
     }
 
     const passwordHash = await hashPassword(input.password);
@@ -80,7 +80,7 @@ export async function getCurrentUser(userId: string) {
     });
 
     if (!user) {
-        throw new Error("User not found");
+        throw new Error("Invalid credentials");
     }
 
     return {
